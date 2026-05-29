@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rusça Öğreniyorum</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBEpqCQOIaT7oSMPjgG0kBiaxvIjHYUxdU",
+  authDomain: "rusca-ogreniyorum.firebaseapp.com",
+  projectId: "rusca-ogreniyorum",
+  storageBucket: "rusca-ogreniyorum.firebasestorage.app",
+  messagingSenderId: "166566612004",
+  appId: "1:166566612004:web:57b280f3c7b79c08a05cb1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const DOC_ID = "fatih_progress";
+
+window.fbSave = async function(data) {
+  try {
+    await setDoc(doc(db, "progress", DOC_ID), data);
+    return true;
+  } catch(e) {
+    console.error("Firebase save error:", e);
+    return false;
+  }
+};
+
+window.fbLoad = async function() {
+  try {
+    const snap = await getDoc(doc(db, "progress", DOC_ID));
+    if (snap.exists()) return snap.data();
+    return null;
+  } catch(e) {
+    console.error("Firebase load error:", e);
+    return null;
+  }
+};
+
+window.firebaseReady = true;
+window.dispatchEvent(new Event("firebaseReady"));
+</script>
+<style>
+:root{--bg:#08080f;--surface:#111118;--card:#17171f;--border:#252535;--accent:#e63946;--gold:#f4a261;--green:#2a9d8f;--blue:#457b9d;--text:#eeeef5;--muted:#5a5a78;--r:14px;}
+[data-theme=light]{--bg:#f4f4ef;--surface:#ffffff;--card:#fafaf8;--border:#e0e0d8;--accent:#d32f3f;--gold:#c86a20;--green:#1a7a6e;--blue:#2d6a8f;--text:#1a1a1a;--muted:#888880;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;padding-bottom:100px;transition:background .3s,color .3s;}
+.app{max-width:700px;margin:0 auto;padding:0 16px;}
+header{padding:24px 0 16px;text-align:center;position:relative;}
+header h1{font-family:'Unbounded',sans-serif;font-size:clamp(16px,4vw,26px);font-weight:900;letter-spacing:-1px;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+header p{color:var(--muted);font-size:12px;margin-top:5px;}
+.theme-btn{position:absolute;top:24px;right:0;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-size:12px;cursor:pointer;color:var(--text);font-weight:600;transition:all .2s;}
+.sync-status{text-align:center;font-size:11px;color:var(--muted);margin-bottom:10px;min-height:16px;}
+.sync-status.ok{color:var(--green);}
+.sync-status.err{color:var(--accent);}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 6px;text-align:center;}
+.stat-n{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;}
+.stat-l{font-size:10px;color:var(--muted);margin-top:2px;}
+.s-total .stat-n{color:var(--text);}
+.s-known .stat-n{color:var(--green);}
+.s-hard .stat-n{color:var(--accent);}
+.s-streak .stat-n{color:var(--gold);}
+.prog-wrap{margin:4px 0 14px;}
+.prog-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px;}
+.prog-bar{height:5px;background:var(--border);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:99px;transition:width .5s;}
+.batch-alert{background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.3);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;display:none;}
+.batch-alert.show{display:block;}
+.batch-alert-title{font-weight:700;color:var(--accent);margin-bottom:4px;font-size:14px;}
+.batch-alert p{font-size:13px;color:var(--muted);}
+.batch-btn{margin-top:10px;padding:9px 20px;background:var(--accent);color:#fff;border:none;border-radius:99px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.tabs{display:flex;gap:5px;background:var(--surface);border:1px solid var(--border);padding:5px;border-radius:var(--r);margin-bottom:18px;overflow-x:auto;}
+.tab{flex:1;min-width:58px;padding:8px 4px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;border-radius:10px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.tab.active{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.badge{display:inline-block;background:var(--accent);color:#fff;font-size:9px;font-weight:700;border-radius:99px;padding:1px 5px;margin-left:2px;vertical-align:middle;}
+.fc-mode-btns{display:flex;gap:7px;margin-bottom:12px;}
+.mode-btn{flex:1;padding:8px 4px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;}
+.mode-btn.active{background:rgba(230,57,70,.15);border-color:var(--accent);color:var(--accent);}
+.fc-wrap{perspective:1200px;margin:0 0 12px;}
+.fc{width:100%;height:200px;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,2,.55,1);cursor:pointer;}
+.fc.flipped{transform:rotateY(180deg);}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:20px;border:1px solid var(--border);}
+.fc-front{background:var(--card);}
+.fc-back{background:var(--surface);transform:rotateY(180deg);}
+.fc-hint{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;}
+.fc-cat{font-size:10px;padding:2px 10px;border-radius:99px;border:1px solid;}
+.fc-word{font-family:'Unbounded',sans-serif;font-size:clamp(20px,4.5vw,32px);font-weight:700;text-align:center;line-height:1.2;}
+.fc-front .fc-word{color:var(--text);}
+.fc-back .fc-word{color:var(--gold);}
+.fc-num{font-size:11px;color:var(--muted);}
+.fc-sr{font-size:10px;padding:2px 10px;background:rgba(42,157,143,.1);border:1px solid rgba(42,157,143,.2);border-radius:99px;color:var(--green);}
+.fc-dir{font-size:10px;padding:2px 10px;border-radius:99px;border:1px solid rgba(69,123,157,.3);color:var(--blue);background:rgba(69,123,157,.1);}
+.speak-btn{background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.25);color:var(--accent);padding:5px 14px;border-radius:99px;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;}
+.known-row{display:flex;gap:10px;margin-bottom:10px;}
+.kbtn{flex:1;padding:12px;border:none;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+.kbtn.no{background:rgba(230,57,70,.1);color:var(--accent);border:1px solid rgba(230,57,70,.25);}
+.kbtn.yes{background:rgba(42,157,143,.15);color:var(--green);border:1px solid rgba(42,157,143,.3);}
+.nav-row{display:flex;gap:8px;}
+.nbtn{padding:11px;border:none;border-radius:var(--r);font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;}
+.nbtn.prev{background:var(--surface);color:var(--muted);border:1px solid var(--border);flex:1;}
+.nbtn.shuf{background:var(--surface);color:var(--gold);border:1px solid rgba(244,162,97,.25);padding:11px 13px;}
+.nbtn.next{background:var(--accent);color:#fff;flex:2;}
+.sr-queue{background:var(--surface);border:1px solid rgba(230,57,70,.2);border-radius:var(--r);padding:10px 14px;margin-bottom:12px;display:none;}
+.sr-queue.show{display:block;}
+.sr-queue-title{font-size:10px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;}
+.sr-items{display:flex;flex-wrap:wrap;gap:5px;}
+.sr-chip{background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.2);border-radius:99px;padding:2px 9px;font-size:11px;color:var(--text);}
+.quiz-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.quiz-scorepill{background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-size:12px;color:var(--muted);display:flex;gap:14px;}
+.quiz-scorepill b{color:var(--text);font-weight:700;}
+.quiz-streak-lbl{font-size:12px;color:var(--gold);font-weight:600;min-width:60px;text-align:right;}
+.quiz-prog-bar{height:4px;background:var(--border);border-radius:99px;margin-bottom:14px;overflow:hidden;}
+.quiz-prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:99px;transition:width .4s;}
+.quiz-filter{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap;}
+.qf-btn{padding:5px 11px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;cursor:pointer;transition:all .2s;}
+.qf-btn.active{background:rgba(230,57,70,.15);border-color:var(--accent);color:var(--accent);}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:28px 18px;text-align:center;margin-bottom:14px;}
+.quiz-dir{display:inline-block;font-size:10px;padding:2px 10px;border-radius:99px;border:1px solid rgba(69,123,157,.3);color:var(--blue);background:rgba(69,123,157,.1);margin-bottom:12px;letter-spacing:1px;}
+.quiz-word{font-family:'Unbounded',sans-serif;font-size:clamp(22px,5vw,36px);font-weight:700;color:var(--text);line-height:1.2;}
+.quiz-speak{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;margin-left:8px;vertical-align:middle;transition:color .2s;}
+.quiz-speak:hover{color:var(--accent);}
+.quiz-hint{font-size:12px;color:var(--muted);margin-top:10px;}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.qopt{background:var(--surface);border:2px solid var(--border);border-radius:var(--r);padding:18px 12px;text-align:center;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .18s;color:var(--text);line-height:1.3;}
+.qopt:hover:not(:disabled){border-color:var(--blue);background:rgba(69,123,157,.08);transform:translateY(-2px);}
+.qopt:active:not(:disabled){transform:scale(.97);}
+.qopt.correct{background:rgba(42,157,143,.18);border-color:var(--green);color:var(--green);font-weight:700;}
+.qopt.wrong{background:rgba(230,57,70,.14);border-color:var(--accent);color:var(--accent);}
+.qopt.reveal{background:rgba(42,157,143,.12);border-color:var(--green);color:var(--green);}
+.qopt:disabled{cursor:default;}
+.quiz-feedback{text-align:center;font-size:14px;font-weight:600;min-height:22px;margin-bottom:10px;}
+.quiz-feedback.ok{color:var(--green);}
+.quiz-feedback.err{color:var(--accent);}
+.quiz-score{text-align:center;font-size:12px;color:var(--muted);margin-bottom:8px;}
+#q-next{display:none;width:100%;padding:14px;border:none;border-radius:var(--r);background:var(--accent);color:#fff;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+#q-next:hover{opacity:.88;}
+.quiz-end{text-align:center;padding:40px 16px;}
+.quiz-end-score{font-family:'Unbounded',sans-serif;font-size:52px;font-weight:900;color:var(--text);}
+.quiz-end-sub{font-size:14px;color:var(--muted);margin:10px 0 28px;}
+.quiz-restart{padding:13px 32px;border:none;border-radius:var(--r);background:var(--accent);color:#fff;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.search-wrap{position:relative;margin-bottom:10px;}
+.search-wrap input{width:100%;padding:10px 16px 10px 38px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.search-wrap input:focus{border-color:var(--accent);}
+.s-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;}
+.cat-filter{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.cf-btn{padding:4px 11px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;cursor:pointer;transition:all .2s;}
+.cf-btn.active{border-color:var(--blue);color:var(--blue);background:rgba(69,123,157,.1);}
+.verb-list{display:flex;flex-direction:column;gap:4px;}
+.vi{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:10px 12px;display:flex;align-items:center;gap:9px;transition:all .2s;}
+.vi:hover{background:var(--card);}
+.vi-num{font-size:10px;color:var(--muted);width:20px;text-align:right;flex-shrink:0;}
+.vi-ru{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;flex:1;}
+.vi-tr{color:var(--muted);font-size:12px;flex:1;}
+.vi-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.vi-spk{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;padding:3px;flex-shrink:0;}
+.vi-spk:hover{color:var(--accent);}
+.vi.known .vi-ru{color:var(--green);}
+.vi.hard .vi-ru{color:var(--accent);}
+.vi.grad{opacity:.45;}
+.grad-badge{font-size:9px;color:var(--green);border:1px solid rgba(42,157,143,.3);border-radius:99px;padding:1px 6px;flex-shrink:0;}
+.add-form{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;}
+.add-form h3{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;margin-bottom:14px;color:var(--gold);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.form-field{display:flex;flex-direction:column;gap:4px;}
+.form-field label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.form-field input,.form-field select{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.form-field input:focus,.form-field select:focus{border-color:var(--gold);}
+.form-field select option{background:var(--surface);}
+.add-btn{width:100%;margin-top:6px;padding:13px;border:none;border-radius:var(--r);background:linear-gradient(135deg,var(--accent),var(--gold));color:#fff;font-family:'Unbounded',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+.custom-section{margin-top:18px;}
+.custom-section h4{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:9px;}
+.custom-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;margin-bottom:5px;}
+.ci-ru{font-family:'Unbounded',sans-serif;font-size:12px;font-weight:700;flex:1;}
+.ci-tr{color:var(--muted);font-size:11px;flex:1;}
+.ci-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px;}
+.ci-del:hover{color:var(--accent);}
+.empty-msg{color:var(--muted);font-size:13px;text-align:center;padding:28px 0;}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card);border:1px solid var(--border);border-radius:99px;padding:9px 18px;font-size:12px;color:var(--text);transition:transform .3s;z-index:200;white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+@media(max-width:480px){.quiz-opts{grid-template-columns:1fr;}.form-row{grid-template-columns:1fr;}.stats{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>🇷🇺 RUSÇA ÖĞRENİYORUM</h1>
+  <p>250 kelime · Spaced Repetition · Çift yönlü quiz · Cross-device sync</p>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">☀️ Açık</button>
+</header>
+
+<div class="sync-status" id="sync-status">Senkronize ediliyor...</div>
+
+<div class="batch-alert" id="batch-alert">
+  <div class="batch-alert-title">📢 Yeni Kelime Zamanı!</div>
+  <p>Aktif kelimelerinin <strong>%20'sinden azını</strong> hâlâ öğrenmeden. Yeni kelime paketi eklemek ister misin?</p>
+  <button class="batch-btn" onclick="addNextBatch()">+ Yeni Kelimeler Ekle</button>
+</div>
+
+<div class="stats">
+  <div class="stat s-total"><div class="stat-n" id="s-total">0</div><div class="stat-l">AKTİF</div></div>
+  <div class="stat s-known"><div class="stat-n" id="s-known">0</div><div class="stat-l">BİLDİM ✓</div></div>
+  <div class="stat s-hard"><div class="stat-n" id="s-hard">0</div><div class="stat-l">ZOR 🔴</div></div>
+  <div class="stat s-streak"><div class="stat-n" id="s-streak">0</div><div class="stat-l">SERİ 🔥</div></div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-labels"><span>İlerleme</span><span id="pct-label">0%</span></div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('flash',this)">🃏 Kart</button>
+  <button class="tab" onclick="switchTab('quiz',this)">🎯 Quiz</button>
+  <button class="tab" onclick="switchTab('hard',this)">🔴 Zor<span class="badge" id="hard-badge">0</span></button>
+  <button class="tab" onclick="switchTab('list',this)">📋 Liste</button>
+  <button class="tab" onclick="switchTab('add',this)">➕ Ekle</button>
+</div>
+
+<!-- FLASHCARD -->
+<div id="mode-flash">
+  <div class="fc-mode-btns">
+    <button class="mode-btn active" id="fcm-all" onclick="setFCMode('all')">📚 Tümü</button>
+    <button class="mode-btn" id="fcm-hard" onclick="setFCMode('hard')">🔴 Zor</button>
+    <button class="mode-btn" id="fcm-sr" onclick="setFCMode('sr')">⏱ Tekrar</button>
+  </div>
+  <div class="sr-queue" id="sr-queue">
+    <div class="sr-queue-title">⏰ Tekrar Bekleyenler</div>
+    <div class="sr-items" id="sr-items"></div>
+  </div>
+  <div class="fc-wrap">
+    <div class="fc" id="fc" onclick="flipCard()">
+      <div class="fc-face fc-front">
+        <div class="fc-hint">tıkla çevir</div>
+        <div id="fc-cat-badge" class="fc-cat"></div>
+        <div id="fc-dir" class="fc-dir"></div>
+        <div class="fc-word" id="fc-q">—</div>
+        <button class="speak-btn" onclick="event.stopPropagation();speakFC(true)">🔊 Dinle</button>
+        <div class="fc-num" id="fc-num">0 / 0</div>
+      </div>
+      <div class="fc-face fc-back">
+        <div class="fc-hint">cevap</div>
+        <div class="fc-word" id="fc-a">—</div>
+        <button class="speak-btn" onclick="event.stopPropagation();speakFC(false)">🔊 Dinle</button>
+        <div id="fc-sr-label" class="fc-sr" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+  <div class="known-row">
+    <button class="kbtn no" onclick="markCard(false)">❌ Bilmedim</button>
+    <button class="kbtn yes" onclick="markCard(true)">✅ Bildim!</button>
+  </div>
+  <div class="nav-row">
+    <button class="nbtn prev" onclick="prevCard()">← Geri</button>
+    <button class="nbtn shuf" onclick="shuffleDeck()">🔀</button>
+    <button class="nbtn next" onclick="nextCard()">İleri →</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="mode-quiz" style="display:none">
+  <div class="quiz-topbar">
+    <div class="quiz-scorepill">
+      <span>✅ <b id="q-correct">0</b></span>
+      <span>❌ <b id="q-wrong">0</b></span>
+    </div>
+    <div class="quiz-streak-lbl" id="q-streak-lbl"></div>
+  </div>
+  <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="q-prog-fill" style="width:0%"></div></div>
+  <div class="quiz-filter">
+    <button class="qf-btn active" data-cat="all" onclick="setQuizCat(this)">Tümü</button>
+    <button class="qf-btn" data-cat="Fiil" onclick="setQuizCat(this)">Fiil</button>
+    <button class="qf-btn" data-cat="İsim" onclick="setQuizCat(this)">İsim</button>
+    <button class="qf-btn" data-cat="Sıfat" onclick="setQuizCat(this)">Sıfat</button>
+    <button class="qf-btn" data-cat="Zarf" onclick="setQuizCat(this)">Zarf</button>
+    <button class="qf-btn" data-cat="hard" onclick="setQuizCat(this)">🔴 Zor</button>
+  </div>
+  <div id="quiz-game">
+    <div class="quiz-q">
+      <div id="q-dir" class="quiz-dir">Rusça → Türkçe</div>
+      <div>
+        <span class="quiz-word" id="q-word">—</span>
+        <button class="quiz-speak" onclick="speakQuiz()">🔊</button>
+      </div>
+      <div class="quiz-hint" id="q-hint">Doğru şıkkı seç</div>
+    </div>
+    <div class="quiz-opts" id="q-opts"></div>
+    <div class="quiz-feedback" id="q-feedback"></div>
+    <div class="quiz-score" id="q-score"></div>
+    <button id="q-next" onclick="nextQuiz()">Sonraki soru →</button>
+  </div>
+  <div id="quiz-end" style="display:none">
+    <div class="quiz-end">
+      <div class="quiz-end-score" id="q-end-score">0/10</div>
+      <div class="quiz-end-sub" id="q-end-sub"></div>
+      <button class="quiz-restart" onclick="restartQuiz()">🔄 Tekrar Oyna</button>
+    </div>
+  </div>
+</div>
+
+<!-- ZOR -->
+<div id="mode-hard" style="display:none">
+  <div class="fc-wrap">
+    <div class="fc" id="hfc" onclick="flipHard()">
+      <div class="fc-face fc-front" style="border-color:rgba(230,57,70,.25)">
+        <div class="fc-hint" style="color:var(--accent)">ZOR KELİME — tıkla çevir</div>
+        <div class="fc-word" id="hfc-q">—</div>
+        <button class="speak-btn" onclick="event.stopPropagation();speakHard(true)">🔊 Dinle</button>
+        <div class="fc-num" id="hfc-num">0 / 0</div>
+      </div>
+      <div class="fc-face fc-back">
+        <div class="fc-hint">cevap</div>
+        <div class="fc-word" id="hfc-a">—</div>
+        <button class="speak-btn" onclick="event.stopPropagation();speakHard(false)">🔊 Dinle</button>
+      </div>
+    </div>
+  </div>
+  <div id="hard-empty" style="display:none;text-align:center;color:var(--muted);padding:40px 0;font-size:14px;">🎉 Zor kelimen yok!</div>
+  <div class="known-row" style="margin-top:13px">
+    <button class="kbtn no" onclick="hardMark(false)">❌ Hâlâ bilmiyorum</button>
+    <button class="kbtn yes" onclick="hardMark(true)">✅ Artık biliyorum!</button>
+  </div>
+  <div class="nav-row" style="margin-top:9px">
+    <button class="nbtn prev" onclick="prevHard()">← Geri</button>
+    <button class="nbtn next" onclick="nextHard()">İleri →</button>
+  </div>
+</div>
+
+<!-- LIST -->
+<div id="mode-list" style="display:none">
+  <div class="search-wrap">
+    <span class="s-icon">🔍</span>
+    <input type="text" id="search" placeholder="Rusça veya Türkçe ara..." oninput="buildList()">
+  </div>
+  <div class="cat-filter">
+    <button class="cf-btn active" data-cat="all" onclick="setCatFilter(this)">Tümü</button>
+    <button class="cf-btn" data-cat="Fiil" onclick="setCatFilter(this)">Fiil</button>
+    <button class="cf-btn" data-cat="İsim" onclick="setCatFilter(this)">İsim</button>
+    <button class="cf-btn" data-cat="Sıfat" onclick="setCatFilter(this)">Sıfat</button>
+    <button class="cf-btn" data-cat="Zarf" onclick="setCatFilter(this)">Zarf</button>
+    <button class="cf-btn" data-cat="Mezun" onclick="setCatFilter(this)">🎓 Mezun</button>
+  </div>
+  <div class="verb-list" id="verb-list"></div>
+</div>
+
+<!-- EKLE -->
+<div id="mode-add" style="display:none">
+  <div class="add-form">
+    <h3>✍️ Yeni Kelime Ekle</h3>
+    <div class="form-row">
+      <div class="form-field"><label>Rusça</label><input type="text" id="new-ru" placeholder="Говорить"></div>
+      <div class="form-field"><label>Türkçe</label><input type="text" id="new-tr" placeholder="Konuşmak"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-field"><label>Kategori</label>
+        <select id="new-cat">
+          <option value="Fiil">Fiil</option>
+          <option value="İsim">İsim</option>
+          <option value="Sıfat">Sıfat</option>
+          <option value="Zarf">Zarf</option>
+          <option value="Diğer">Diğer</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Not (isteğe bağlı)</label><input type="text" id="new-note" placeholder="örnek cümle vs."></div>
+    </div>
+    <button class="add-btn" onclick="addWord()">+ Kelimeyi Ekle</button>
+  </div>
+  <div class="custom-section">
+    <h4>Eklediğin Kelimeler (<span id="custom-count">0</span>)</h4>
+    <div id="custom-list"></div>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CAT_COLOR={
+  'Fiil':{c:'#457b9d',bg:'rgba(69,123,157,.15)'},
+  'İsim':{c:'#2a9d8f',bg:'rgba(42,157,143,.15)'},
+  'Sıfat':{c:'#f4a261',bg:'rgba(244,162,97,.15)'},
+  'Zarf':{c:'#7b2d8b',bg:'rgba(123,45,139,.15)'},
+  'Diğer':{c:'#888',bg:'rgba(136,136,136,.1)'},
+};
+
+// ══════════════════════════════════════
+// 250 KELİME: 100 FİİL + 150 FİİL DIŞI
+// ══════════════════════════════════════
+// Batch sistemi: BATCH_1 ilk aktif set (50 kelime), sonraki batchler %20 düşünce açılır
+const ALL_WORDS_POOL = [
+// ── BATCH 1: 50 Kelime (25 Fiil + 25 Temel Kelime) ──
+{ru:"Говорить",tr:"Konuşmak",cat:"Fiil",batch:1},
+{ru:"Понимать",tr:"Anlamak",cat:"Fiil",batch:1},
+{ru:"Знать",tr:"Bilmek",cat:"Fiil",batch:1},
+{ru:"Видеть",tr:"Görmek",cat:"Fiil",batch:1},
+{ru:"Слышать",tr:"Duymak",cat:"Fiil",batch:1},
+{ru:"Хотеть",tr:"İstemek",cat:"Fiil",batch:1},
+{ru:"Думать",tr:"Düşünmek",cat:"Fiil",batch:1},
+{ru:"Любить",tr:"Sevmek",cat:"Fiil",batch:1},
+{ru:"Идти",tr:"Gitmek (yürüyerek)",cat:"Fiil",batch:1},
+{ru:"Ехать",tr:"Gitmek (araçla)",cat:"Fiil",batch:1},
+{ru:"Есть",tr:"Yemek yemek",cat:"Fiil",batch:1},
+{ru:"Пить",tr:"İçmek",cat:"Fiil",batch:1},
+{ru:"Спать",tr:"Uyumak",cat:"Fiil",batch:1},
+{ru:"Работать",tr:"Çalışmak",cat:"Fiil",batch:1},
+{ru:"Жить",tr:"Yaşamak",cat:"Fiil",batch:1},
+{ru:"Читать",tr:"Okumak",cat:"Fiil",batch:1},
+{ru:"Писать",tr:"Yazmak",cat:"Fiil",batch:1},
+{ru:"Давать",tr:"Vermek",cat:"Fiil",batch:1},
+{ru:"Брать",tr:"Almak",cat:"Fiil",batch:1},
+{ru:"Купить",tr:"Satın almak",cat:"Fiil",batch:1},
+{ru:"Приходить",tr:"Gelmek",cat:"Fiil",batch:1},
+{ru:"Уходить",tr:"Ayrılmak / gitmek",cat:"Fiil",batch:1},
+{ru:"Звонить",tr:"Aramak / telefon etmek",cat:"Fiil",batch:1},
+{ru:"Помогать",tr:"Yardım etmek",cat:"Fiil",batch:1},
+{ru:"Спрашивать",tr:"Sormak",cat:"Fiil",batch:1},
+{ru:"Да",tr:"Evet",cat:"Diğer",batch:1},
+{ru:"Нет",tr:"Hayır",cat:"Diğer",batch:1},
+{ru:"Пожалуйста",tr:"Lütfen / Rica ederim",cat:"Diğer",batch:1},
+{ru:"Спасибо",tr:"Teşekkür ederim",cat:"Diğer",batch:1},
+{ru:"Привет",tr:"Merhaba",cat:"Diğer",batch:1},
+{ru:"Здравствуйте",tr:"Merhaba (resmi)",cat:"Diğer",batch:1},
+{ru:"До свидания",tr:"Hoşça kal",cat:"Diğer",batch:1},
+{ru:"Хорошо",tr:"İyi / Tamam",cat:"Sıfat",batch:1},
+{ru:"Плохо",tr:"Kötü",cat:"Sıfat",batch:1},
+{ru:"Большой",tr:"Büyük",cat:"Sıfat",batch:1},
+{ru:"Маленький",tr:"Küçük",cat:"Sıfat",batch:1},
+{ru:"Новый",tr:"Yeni",cat:"Sıfat",batch:1},
+{ru:"Старый",tr:"Eski / Yaşlı",cat:"Sıfat",batch:1},
+{ru:"Много",tr:"Çok (miktar)",cat:"Zarf",batch:1},
+{ru:"Мало",tr:"Az",cat:"Zarf",batch:1},
+{ru:"Сейчас",tr:"Şimdi",cat:"Zarf",batch:1},
+{ru:"Сегодня",tr:"Bugün",cat:"Zarf",batch:1},
+{ru:"Завтра",tr:"Yarın",cat:"Zarf",batch:1},
+{ru:"Вчера",tr:"Dün",cat:"Zarf",batch:1},
+{ru:"Дом",tr:"Ev / Bina",cat:"İsim",batch:1},
+{ru:"Город",tr:"Şehir",cat:"İsim",batch:1},
+{ru:"Деньги",tr:"Para",cat:"İsim",batch:1},
+{ru:"Вода",tr:"Su",cat:"İsim",batch:1},
+{ru:"Еда",tr:"Yemek / Gıda",cat:"İsim",batch:1},
+{ru:"Время",tr:"Zaman / Vakit",cat:"İsim",batch:1},
+
+// ── BATCH 2: 50 Kelime ──
+{ru:"Смотреть",tr:"İzlemek / Bakmak",cat:"Fiil",batch:2},
+{ru:"Отвечать",tr:"Cevaplamak",cat:"Fiil",batch:2},
+{ru:"Ждать",tr:"Beklemek",cat:"Fiil",batch:2},
+{ru:"Открывать",tr:"Açmak",cat:"Fiil",batch:2},
+{ru:"Закрывать",tr:"Kapatmak",cat:"Fiil",batch:2},
+{ru:"Находить",tr:"Bulmak",cat:"Fiil",batch:2},
+{ru:"Играть",tr:"Oynamak",cat:"Fiil",batch:2},
+{ru:"Петь",tr:"Şarkı söylemek",cat:"Fiil",batch:2},
+{ru:"Танцевать",tr:"Dans etmek",cat:"Fiil",batch:2},
+{ru:"Готовить",tr:"Yemek pişirmek",cat:"Fiil",batch:2},
+{ru:"Убирать",tr:"Temizlemek",cat:"Fiil",batch:2},
+{ru:"Платить",tr:"Ödemek",cat:"Fiil",batch:2},
+{ru:"Продавать",tr:"Satmak",cat:"Fiil",batch:2},
+{ru:"Отдыхать",tr:"Dinlenmek",cat:"Fiil",batch:2},
+{ru:"Смеяться",tr:"Gülmek",cat:"Fiil",batch:2},
+{ru:"Плакать",tr:"Ağlamak",cat:"Fiil",batch:2},
+{ru:"Встречать",tr:"Karşılamak",cat:"Fiil",batch:2},
+{ru:"Заказывать",tr:"Sipariş vermek",cat:"Fiil",batch:2},
+{ru:"Ехать",tr:"Gitmek (araçla)",cat:"Fiil",batch:2},
+{ru:"Учить",tr:"Öğrenmek",cat:"Fiil",batch:2},
+{ru:"Мужчина",tr:"Erkek / Adam",cat:"İsim",batch:2},
+{ru:"Женщина",tr:"Kadın",cat:"İsim",batch:2},
+{ru:"Ребёнок",tr:"Çocuk",cat:"İsim",batch:2},
+{ru:"Семья",tr:"Aile",cat:"İsim",batch:2},
+{ru:"Друг",tr:"Arkadaş (erkek)",cat:"İsim",batch:2},
+{ru:"Подруга",tr:"Arkadaş (kız)",cat:"İsim",batch:2},
+{ru:"Работа",tr:"İş / Çalışma",cat:"İsim",batch:2},
+{ru:"Машина",tr:"Araba",cat:"İsim",batch:2},
+{ru:"Телефон",tr:"Telefon",cat:"İsim",batch:2},
+{ru:"Компьютер",tr:"Bilgisayar",cat:"İsim",batch:2},
+{ru:"Магазин",tr:"Mağaza / Dükkan",cat:"İsim",batch:2},
+{ru:"Ресторан",tr:"Restoran",cat:"İsim",batch:2},
+{ru:"Улица",tr:"Sokak / Cadde",cat:"İsim",batch:2},
+{ru:"Страна",tr:"Ülke",cat:"İsim",batch:2},
+{ru:"Язык",tr:"Dil",cat:"İsim",batch:2},
+{ru:"Красивый",tr:"Güzel",cat:"Sıfat",batch:2},
+{ru:"Быстрый",tr:"Hızlı",cat:"Sıfat",batch:2},
+{ru:"Медленный",tr:"Yavaş",cat:"Sıfat",batch:2},
+{ru:"Дорогой",tr:"Pahalı / Sevgili",cat:"Sıfat",batch:2},
+{ru:"Дешёвый",tr:"Ucuz",cat:"Sıfat",batch:2},
+{ru:"Горячий",tr:"Sıcak (dokunuşta)",cat:"Sıfat",batch:2},
+{ru:"Холодный",tr:"Soğuk",cat:"Sıfat",batch:2},
+{ru:"Здесь",tr:"Burada",cat:"Zarf",batch:2},
+{ru:"Там",tr:"Orada",cat:"Zarf",batch:2},
+{ru:"Очень",tr:"Çok (derece)",cat:"Zarf",batch:2},
+{ru:"Быстро",tr:"Hızlıca",cat:"Zarf",batch:2},
+{ru:"Вместе",tr:"Birlikte",cat:"Zarf",batch:2},
+{ru:"Всегда",tr:"Her zaman",cat:"Zarf",batch:2},
+{ru:"Никогда",tr:"Hiçbir zaman",cat:"Zarf",batch:2},
+{ru:"Иногда",tr:"Bazen",cat:"Zarf",batch:2},
+
+// ── BATCH 3: 50 Kelime ──
+{ru:"Бежать",tr:"Koşmak",cat:"Fiil",batch:3},
+{ru:"Летать",tr:"Uçmak",cat:"Fiil",batch:3},
+{ru:"Плавать",tr:"Yüzmek",cat:"Fiil",batch:3},
+{ru:"Строить",tr:"İnşa etmek",cat:"Fiil",batch:3},
+{ru:"Чинить",tr:"Tamir etmek",cat:"Fiil",batch:3},
+{ru:"Рисовать",tr:"Resim yapmak",cat:"Fiil",batch:3},
+{ru:"Путешествовать",tr:"Seyahat etmek",cat:"Fiil",batch:3},
+{ru:"Мечтать",tr:"Hayal etmek",cat:"Fiil",batch:3},
+{ru:"Помнить",tr:"Hatırlamak",cat:"Fiil",batch:3},
+{ru:"Забывать",tr:"Unutmak",cat:"Fiil",batch:3},
+{ru:"Торопиться",tr:"Acele etmek",cat:"Fiil",batch:3},
+{ru:"Опаздывать",tr:"Geç kalmak",cat:"Fiil",batch:3},
+{ru:"Приглашать",tr:"Davet etmek",cat:"Fiil",batch:3},
+{ru:"Благодарить",tr:"Teşekkür etmek",cat:"Fiil",batch:3},
+{ru:"Извинять",tr:"Özür dilemek",cat:"Fiil",batch:3},
+{ru:"Верить",tr:"İnanmak",cat:"Fiil",batch:3},
+{ru:"Бояться",tr:"Korkmak",cat:"Fiil",batch:3},
+{ru:"Удивляться",tr:"Şaşırmak",cat:"Fiil",batch:3},
+{ru:"Объяснять",tr:"Açıklamak",cat:"Fiil",batch:3},
+{ru:"Показывать",tr:"Göstermek",cat:"Fiil",batch:3},
+{ru:"Утро",tr:"Sabah",cat:"İsim",batch:3},
+{ru:"День",tr:"Gün / Öğle",cat:"İsim",batch:3},
+{ru:"Вечер",tr:"Akşam",cat:"İsim",batch:3},
+{ru:"Ночь",tr:"Gece",cat:"İsim",batch:3},
+{ru:"Неделя",tr:"Hafta",cat:"İsim",batch:3},
+{ru:"Месяц",tr:"Ay (takvim)",cat:"İsim",batch:3},
+{ru:"Год",tr:"Yıl",cat:"İsim",batch:3},
+{ru:"Погода",tr:"Hava durumu",cat:"İsim",batch:3},
+{ru:"Солнце",tr:"Güneş",cat:"İsim",batch:3},
+{ru:"Дождь",tr:"Yağmur",cat:"İsim",batch:3},
+{ru:"Снег",tr:"Kar",cat:"İsim",batch:3},
+{ru:"Море",tr:"Deniz",cat:"İsim",batch:3},
+{ru:"Горы",tr:"Dağlar",cat:"İsim",batch:3},
+{ru:"Еда",tr:"Yiyecek",cat:"İsim",batch:3},
+{ru:"Хлеб",tr:"Ekmek",cat:"İsim",batch:3},
+{ru:"Молоко",tr:"Süt",cat:"İsim",batch:3},
+{ru:"Мясо",tr:"Et",cat:"İsim",batch:3},
+{ru:"Рыба",tr:"Balık",cat:"İsim",batch:3},
+{ru:"Фрукт",tr:"Meyve",cat:"İsim",batch:3},
+{ru:"Овощи",tr:"Sebzeler",cat:"İsim",batch:3},
+{ru:"Чай",tr:"Çay",cat:"İsim",batch:3},
+{ru:"Кофе",tr:"Kahve",cat:"İsim",batch:3},
+{ru:"Интересный",tr:"İlginç",cat:"Sıfat",batch:3},
+{ru:"Скучный",tr:"Sıkıcı",cat:"Sıfat",batch:3},
+{ru:"Трудный",tr:"Zor / Güç",cat:"Sıfat",batch:3},
+{ru:"Лёгкий",tr:"Kolay / Hafif",cat:"Sıfat",batch:3},
+{ru:"Уже",tr:"Artık / Zaten",cat:"Zarf",batch:3},
+{ru:"Ещё",tr:"Hâlâ / Daha",cat:"Zarf",batch:3},
+{ru:"Наконец",tr:"Sonunda",cat:"Zarf",batch:3},
+{ru:"Вместе",tr:"Birlikte",cat:"Zarf",batch:3},
+
+// ── BATCH 4: 50 Kelime ──
+{ru:"Отправлять",tr:"Göndermek",cat:"Fiil",batch:4},
+{ru:"Получать",tr:"Almak / Teslim almak",cat:"Fiil",batch:4},
+{ru:"Обсуждать",tr:"Tartışmak",cat:"Fiil",batch:4},
+{ru:"Договариваться",tr:"Anlaşmak",cat:"Fiil",batch:4},
+{ru:"Выбирать",tr:"Seçmek",cat:"Fiil",batch:4},
+{ru:"Решать",tr:"Karar vermek",cat:"Fiil",batch:4},
+{ru:"Проверять",tr:"Kontrol etmek",cat:"Fiil",batch:4},
+{ru:"Считать",tr:"Saymak / Hesaplamak",cat:"Fiil",batch:4},
+{ru:"Сравнивать",tr:"Karşılaştırmak",cat:"Fiil",batch:4},
+{ru:"Менять",tr:"Değiştirmek",cat:"Fiil",batch:4},
+{ru:"Улучшать",tr:"İyileştirmek",cat:"Fiil",batch:4},
+{ru:"Начинать",tr:"Başlamak",cat:"Fiil",batch:4},
+{ru:"Заканчивать",tr:"Bitirmek",cat:"Fiil",batch:4},
+{ru:"Продолжать",tr:"Devam etmek",cat:"Fiil",batch:4},
+{ru:"Возвращаться",tr:"Geri dönmek",cat:"Fiil",batch:4},
+{ru:"Встречаться",tr:"Buluşmak",cat:"Fiil",batch:4},
+{ru:"Предлагать",tr:"Önermek / Teklif etmek",cat:"Fiil",batch:4},
+{ru:"Просить",tr:"Rica etmek / İstemek",cat:"Fiil",batch:4},
+{ru:"Разрешать",tr:"İzin vermek",cat:"Fiil",batch:4},
+{ru:"Запрещать",tr:"Yasaklamak",cat:"Fiil",batch:4},
+{ru:"Врач",tr:"Doktor",cat:"İsim",batch:4},
+{ru:"Больница",tr:"Hastane",cat:"İsim",batch:4},
+{ru:"Аптека",tr:"Eczane",cat:"İsim",batch:4},
+{ru:"Школа",tr:"Okul",cat:"İsim",batch:4},
+{ru:"Университет",tr:"Üniversite",cat:"İsim",batch:4},
+{ru:"Банк",tr:"Banka",batch:4,cat:"İsim"},
+{ru:"Почта",tr:"Postane",cat:"İsim",batch:4},
+{ru:"Аэропорт",tr:"Havalimanı",cat:"İsim",batch:4},
+{ru:"Поезд",tr:"Tren",cat:"İsim",batch:4},
+{ru:"Самолёт",tr:"Uçak",cat:"İsim",batch:4},
+{ru:"Билет",tr:"Bilet",cat:"İsim",batch:4},
+{ru:"Паспорт",tr:"Pasaport",cat:"İsim",batch:4},
+{ru:"Виза",tr:"Vize",cat:"İsim",batch:4},
+{ru:"Гостиница",tr:"Otel",cat:"İsim",batch:4},
+{ru:"Номер",tr:"Oda numarası / Numara",cat:"İsim",batch:4},
+{ru:"Ключ",tr:"Anahtar",cat:"İsim",batch:4},
+{ru:"Цена",tr:"Fiyat",cat:"İsim",batch:4},
+{ru:"Скидка",tr:"İndirim",cat:"İsim",batch:4},
+{ru:"Счёт",tr:"Hesap / Fatura",cat:"İsim",batch:4},
+{ru:"Чек",tr:"Fiş / Çek",cat:"İsim",batch:4},
+{ru:"Свободный",tr:"Özgür / Boş / Bedava",cat:"Sıfat",batch:4},
+{ru:"Занятой",tr:"Meşgul",cat:"Sıfat",batch:4},
+{ru:"Правильный",tr:"Doğru",cat:"Sıfat",batch:4},
+{ru:"Неправильный",tr:"Yanlış",cat:"Sıfat",batch:4},
+{ru:"Важный",tr:"Önemli",cat:"Sıfat",batch:4},
+{ru:"Срочный",tr:"Acil",cat:"Sıfat",batch:4},
+{ru:"Точно",tr:"Kesinlikle / Tam olarak",cat:"Zarf",batch:4},
+{ru:"Наверное",tr:"Muhtemelen / Sanırım",cat:"Zarf",batch:4},
+{ru:"Конечно",tr:"Tabii ki / Elbette",cat:"Zarf",batch:4},
+{ru:"Вообще",tr:"Genel olarak / Hiç",cat:"Zarf",batch:4},
+// ── BATCH 5: 50 Kelime ──
+{ru:"Беспокоиться",tr:"Endişelenmek",cat:"Fiil",batch:5},
+{ru:"Радоваться",tr:"Sevinmek",cat:"Fiil",batch:5},
+{ru:"Грустить",tr:"Üzülmek",cat:"Fiil",batch:5},
+{ru:"Злиться",tr:"Sinirlennek",cat:"Fiil",batch:5},
+{ru:"Уставать",tr:"Yorulmak",cat:"Fiil",batch:5},
+{ru:"Отдыхать",tr:"Dinlenmek",cat:"Fiil",batch:5},
+{ru:"Лечить",tr:"Tedavi etmek",cat:"Fiil",batch:5},
+{ru:"Болеть",tr:"Hastalanmak",cat:"Fiil",batch:5},
+{ru:"Чувствовать",tr:"Hissetmek",cat:"Fiil",batch:5},
+{ru:"Дышать",tr:"Nefes almak",cat:"Fiil",batch:5},
+{ru:"Мечтать",tr:"Hayal kurmak",cat:"Fiil",batch:5},
+{ru:"Планировать",tr:"Planlamak",cat:"Fiil",batch:5},
+{ru:"Организовывать",tr:"Organize etmek",cat:"Fiil",batch:5},
+{ru:"Договариваться",tr:"Anlaşmak / Pazarlık etmek",cat:"Fiil",batch:5},
+{ru:"Переводить",tr:"Çevirmek / Tercüme etmek",cat:"Fiil",batch:5},
+{ru:"Фотографировать",tr:"Fotoğraf çekmek",cat:"Fiil",batch:5},
+{ru:"Включать",tr:"Açmak (cihaz)",cat:"Fiil",batch:5},
+{ru:"Выключать",tr:"Kapatmak (cihaz)",cat:"Fiil",batch:5},
+{ru:"Скачивать",tr:"İndirmek",cat:"Fiil",batch:5},
+{ru:"Искать",tr:"Aramak / Aratmak",cat:"Fiil",batch:5},
+{ru:"Здоровье",tr:"Sağlık",cat:"İsim",batch:5},
+{ru:"Болезнь",tr:"Hastalık",cat:"İsim",batch:5},
+{ru:"Лекарство",tr:"İlaç",cat:"İsim",batch:5},
+{ru:"Боль",tr:"Ağrı",cat:"İsim",batch:5},
+{ru:"Голова",tr:"Baş / Kafa",cat:"İsim",batch:5},
+{ru:"Рука",tr:"El / Kol",cat:"İsim",batch:5},
+{ru:"Нога",tr:"Ayak / Bacak",cat:"İsim",batch:5},
+{ru:"Сердце",tr:"Kalp",cat:"İsim",batch:5},
+{ru:"Спина",tr:"Sırt",cat:"İsim",batch:5},
+{ru:"Глаз",tr:"Göz",cat:"İsim",batch:5},
+{ru:"Музыка",tr:"Müzik",cat:"İsim",batch:5},
+{ru:"Кино",tr:"Sinema / Film",cat:"İsim",batch:5},
+{ru:"Книга",tr:"Kitap",cat:"İsim",batch:5},
+{ru:"Газета",tr:"Gazete",cat:"İsim",batch:5},
+{ru:"Интернет",tr:"İnternet",cat:"İsim",batch:5},
+{ru:"Фотография",tr:"Fotoğraf",cat:"İsim",batch:5},
+{ru:"Спорт",tr:"Spor",cat:"İsim",batch:5},
+{ru:"Футбол",tr:"Futbol",cat:"İsim",batch:5},
+{ru:"Игра",tr:"Oyun",cat:"İsim",batch:5},
+{ru:"Отпуск",tr:"Tatil / İzin",cat:"İsim",batch:5},
+{ru:"Молодой",tr:"Genç",cat:"Sıfat",batch:5},
+{ru:"Старый",tr:"Yaşlı / Eski",cat:"Sıfat",batch:5},
+{ru:"Умный",tr:"Akıllı",cat:"Sıfat",batch:5},
+{ru:"Добрый",tr:"İyi kalpli / Nazik",cat:"Sıfat",batch:5},
+{ru:"Сильный",tr:"Güçlü",cat:"Sıfat",batch:5},
+{ru:"Слабый",tr:"Zayıf",cat:"Sıfat",batch:5},
+{ru:"Наверху",tr:"Yukarıda",cat:"Zarf",batch:5},
+{ru:"Внизу",tr:"Aşağıda",cat:"Zarf",batch:5},
+{ru:"Рядом",tr:"Yanında / Yakında",cat:"Zarf",batch:5},
+{ru:"Далеко",tr:"Uzakta",cat:"Zarf",batch:5},
+];
+
+// MEZUN eşiği: bir kelime kaç kez doğru cevaplandıktan sonra "öğrenildi" sayılır
+const GRAD_THRESHOLD = 7;
+// Aktif batch sayısı başlangıçta 1
+const BATCH_SIZE_THRESHOLD = 0.20; // %20
+
+// ── STATE ──
+let customWords = JSON.parse(localStorage.getItem('ru_custom')||'[]');
+let srMap = JSON.parse(localStorage.getItem('ru_sr')||'{}');
+// {ru: {nextTime, level, correctCount, graduated}}
+let activeBatch = parseInt(localStorage.getItem('ru_activeBatch')||'1');
+let streak = parseInt(localStorage.getItem('ru_streak')||'0');
+let lastDate = localStorage.getItem('ru_lastdate')||'';
+let isDark = localStorage.getItem('ru_theme') !== 'light';
+
+let fcIdx=0, fcDeck=[], fcMode='all', fcDir='ru-tr'; // dir: ru-tr or tr-ru
+let hardIdx=0, hardDeck=[];
+let quizV=null, quizAns='', quizCat='all', quizDir='ru-tr', quizOK=0, quizTotal=0;
+let listCat='all';
+
+// ── ACTIVE WORDS ──
+function activeWords(){
+  const pool = ALL_WORDS_POOL.filter(v=>v.batch<=activeBatch);
+  const graduated = pool.filter(v=>{const s=getSR(v.ru);return s.graduated;});
+  return pool.filter(v=>!getSR(v.ru).graduated);
+}
+function allWordsWithCustom(){return [...ALL_WORDS_POOL.filter(v=>v.batch<=activeBatch),...customWords];}
+
+// ── SR ──
+const SR_INTERVALS=[2,10,30,120,480,1440,4320,10080];
+function getSR(ru){return srMap[ru]||{nextTime:0,level:0,correctCount:0,graduated:false};}
+function setSR(ru,correct){
+  const cur=getSR(ru);
+  const newLevel=correct?Math.min(cur.level+1,SR_INTERVALS.length-1):0;
+  const newCC=correct?(cur.correctCount||0)+1:(cur.correctCount||0);
+  const graduated=newCC>=GRAD_THRESHOLD;
+  srMap[ru]={nextTime:Date.now()+SR_INTERVALS[newLevel]*60000,level:newLevel,correctCount:newCC,graduated};
+  save();
+  if(graduated) showToast('🎓 "'+ru+'" artık öğrenildi ve listeden çıktı!');
+}
+function srDue(){return activeWords().filter(v=>{const s=getSR(v.ru);return s.nextTime>0&&Date.now()>=s.nextTime;});}
+
+// ── STREAK ──
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(lastDate===today)return;
+  streak=(lastDate===new Date(Date.now()-86400000).toDateString())?streak+1:1;
+  lastDate=today;save();
+}
+
+// ── BATCH SYSTEM ──
+function checkBatchAlert(){
+  const active=activeWords();
+  const graduated=ALL_WORDS_POOL.filter(v=>v.batch<=activeBatch&&getSR(v.ru).graduated);
+  const total=ALL_WORDS_POOL.filter(v=>v.batch<=activeBatch).length;
+  const remaining=active.length;
+  const pct=total>0?remaining/total:1;
+  const hasMore=activeBatch<5;
+  const alert=document.getElementById('batch-alert');
+  if(pct<=BATCH_SIZE_THRESHOLD&&hasMore){alert.classList.add('show');}
+  else{alert.classList.remove('show');}
+}
+function addNextBatch(){
+  if(activeBatch>=5){showToast('Tüm kelimeler zaten aktif!');return;}
+  activeBatch++;
+  localStorage.setItem('ru_activeBatch',activeBatch);
+  save();buildDeck();updateStats();checkBatchAlert();
+  showToast('✅ Batch '+activeBatch+' açıldı! Yeni kelimeler eklendi.');
+  document.getElementById('batch-alert').classList.remove('show');
+}
+
+// ── SAVE ──
+function save(){
+  localStorage.setItem('ru_custom',JSON.stringify(customWords));
+  localStorage.setItem('ru_sr',JSON.stringify(srMap));
+  localStorage.setItem('ru_streak',streak);
+  localStorage.setItem('ru_lastdate',lastDate);
+  syncToCloud();
+}
+
+// ── FIREBASE SYNC ──
+let syncTimer=null;
+function syncToCloud(){
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(async()=>{
+    const status=document.getElementById('sync-status');
+    status.textContent='Kaydediliyor...';status.className='sync-status';
+    const data={srMap,customWords,activeBatch,streak,lastDate,ts:Date.now()};
+    // Always save locally first
+    localStorage.setItem('ru_ts',data.ts);
+    if(window.fbSave){
+      const ok=await window.fbSave(data);
+      if(ok){status.textContent='☁️ Tüm cihazlarda senkronize ✓';status.className='sync-status ok';}
+      else{status.textContent='⚠ Yerel kaydedildi (Firebase hatası)';status.className='sync-status err';}
+    }else{
+      status.textContent='⚠ Yerel kaydedildi (bağlanıyor...)';status.className='sync-status err';
+    }
+  },1200);
+}
+async function loadFromCloud(){
+  const status=document.getElementById('sync-status');
+  status.textContent='Buluttan yükleniyor...';status.className='sync-status';
+  if(!window.fbLoad){
+    // Firebase not ready yet, wait for it
+    await new Promise(res=>{
+      if(window.firebaseReady){res();}
+      else{window.addEventListener('firebaseReady',res,{once:true});setTimeout(res,5000);}
+    });
+  }
+  try{
+    const data=await window.fbLoad();
+    const localTs=parseInt(localStorage.getItem('ru_ts')||'0');
+    if(data&&data.ts){
+      if(data.ts>localTs){
+        srMap=data.srMap||srMap;
+        customWords=data.customWords||customWords;
+        activeBatch=data.activeBatch||activeBatch;
+        streak=data.streak||streak;
+        lastDate=data.lastDate||lastDate;
+        localStorage.setItem('ru_sr',JSON.stringify(srMap));
+        localStorage.setItem('ru_custom',JSON.stringify(customWords));
+        localStorage.setItem('ru_activeBatch',activeBatch);
+        localStorage.setItem('ru_streak',streak);
+        localStorage.setItem('ru_lastdate',lastDate);
+        localStorage.setItem('ru_ts',data.ts);
+        status.textContent='☁️ Buluttan yüklendi ✓';status.className='sync-status ok';
+      }else{
+        status.textContent='☁️ Senkronize ✓';status.className='sync-status ok';
+      }
+    }else{
+      status.textContent='☁️ Yeni başlangıç ✓';status.className='sync-status ok';
+    }
+  }catch(e){
+    status.textContent='⚠ Yerel mod (internet yok?)';status.className='sync-status err';
+  }
+  buildDeck();updateStats();checkBatchAlert();renderCustomList();
+}
+
+// ── STATS ──
+function knownCount(){return activeWords().filter(v=>getSR(v.ru).correctCount>0).length;}
+function hardCount(){return activeWords().filter(v=>{const s=getSR(v.ru);return s.correctCount===0&&s.level===0&&s.nextTime>0&&Date.now()<s.nextTime;}).length;}
+
+function updateStats(){
+  const active=activeWords();
+  const graduated=ALL_WORDS_POOL.filter(v=>v.batch<=activeBatch&&getSR(v.ru).graduated).length;
+  const known=active.filter(v=>getSR(v.ru).correctCount>0).length;
+  const hard=active.filter(v=>srMap[v.ru]&&!getSR(v.ru).graduated&&getSR(v.ru).level===0&&getSR(v.ru).correctCount===0&&getSR(v.ru).nextTime>Date.now()).length;
+  document.getElementById('s-total').textContent=active.length;
+  document.getElementById('s-known').textContent=known;
+  document.getElementById('s-hard').textContent=hard;
+  document.getElementById('s-streak').textContent=streak;
+  document.getElementById('hard-badge').textContent=active.filter(v=>{const s=getSR(v.ru);return !s.graduated&&s.nextTime>0&&Date.now()<s.nextTime&&s.level===0;}).length;
+  const total=ALL_WORDS_POOL.filter(v=>v.batch<=activeBatch).length+customWords.length;
+  const pct=total>0?Math.round(graduated/total*100):0;
+  document.getElementById('pct-label').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+}
+
+// ── SPEAK ──
+function speak(txt,lang){
+  if(!txt||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang=lang==='ru'?'ru-RU':'tr-TR';u.rate=0.8;speechSynthesis.speak(u);
+}
+
+// ── FLASHCARD ──
+function buildDeck(){
+  const all=activeWords();
+  if(fcMode==='hard') fcDeck=all.filter(v=>{const s=getSR(v.ru);return s.level===0&&s.nextTime>0&&Date.now()<s.nextTime;});
+  else if(fcMode==='sr'){fcDeck=srDue();if(!fcDeck.length){fcMode='all';document.getElementById('fcm-all').classList.add('active');document.getElementById('fcm-sr').classList.remove('active');fcDeck=[...all];showToast('✅ Şu an tekrar bekleyen yok!');}}
+  else fcDeck=[...all];
+  fcIdx=0;updateFCCard();updateSRQueue();
+}
+function setFCMode(m){
+  fcMode=m;
+  ['all','hard','sr'].forEach(x=>document.getElementById('fcm-'+x).classList.toggle('active',x===m));
+  buildDeck();
+}
+function curV(){return fcDeck[fcIdx]||{ru:'—',tr:'—',cat:'Fiil'};}
+function catStyle(cat){return CAT_COLOR[cat]||CAT_COLOR['Diğer'];}
+function updateFCCard(){
+  const v=curV();
+  // Randomly alternate direction
+  fcDir=Math.random()>0.5?'ru-tr':'tr-ru';
+  const q=fcDir==='ru-tr'?v.ru:v.tr;
+  const a=fcDir==='ru-tr'?v.tr:v.ru;
+  const qLang=fcDir==='ru-tr'?'ru':'tr';
+  const aLang=fcDir==='ru-tr'?'tr':'ru';
+  document.getElementById('fc-q').textContent=q;
+  document.getElementById('fc-a').textContent=a;
+  document.getElementById('fc-num').textContent=(fcDeck.length?fcIdx+1:0)+' / '+fcDeck.length;
+  document.getElementById('fc').classList.remove('flipped');
+  const cc=catStyle(v.cat);
+  const cb=document.getElementById('fc-cat-badge');
+  cb.textContent=v.cat||'';cb.style.color=cc.c;cb.style.background=cc.bg;cb.style.borderColor=cc.c+'55';
+  const dirEl=document.getElementById('fc-dir');
+  dirEl.textContent=fcDir==='ru-tr'?'Rusça → Türkçe':'Türkçe → Rusça';
+  const sr=getSR(v.ru);
+  const sl=document.getElementById('fc-sr-label');
+  if(sr.level>0){sl.style.display='block';sl.textContent='🧠 Seviye '+sr.level+' · '+sr.correctCount+'/'+GRAD_THRESHOLD;}else sl.style.display='none';
+}
+function speakFC(isQ){
+  const v=curV();
+  if(isQ) speak(fcDir==='ru-tr'?v.ru:v.tr,fcDir==='ru-tr'?'ru':'tr');
+  else speak(fcDir==='ru-tr'?v.tr:v.ru,fcDir==='ru-tr'?'tr':'ru');
+}
+function flipCard(){document.getElementById('fc').classList.toggle('flipped');}
+function nextCard(){if(!fcDeck.length)return;fcIdx=(fcIdx+1)%fcDeck.length;updateFCCard();}
+function prevCard(){if(!fcDeck.length)return;fcIdx=(fcIdx-1+fcDeck.length)%fcDeck.length;updateFCCard();}
+function shuffleDeck(){fcDeck.sort(()=>Math.random()-.5);fcIdx=0;updateFCCard();showToast('🔀 Karıştırıldı!');}
+function markCard(correct){
+  const v=curV();if(v.ru==='—')return;
+  setSR(v.ru,correct);
+  if(correct){streak++;updateStreak();showToast('✅ Harika! Seri: '+streak+' 🔥');}
+  else showToast('🔴 Zor! Kısa sürede tekrar gelecek.');
+  updateStats();checkBatchAlert();nextCard();
+}
+function updateSRQueue(){
+  const due=srDue();const q=document.getElementById('sr-queue');
+  if(due.length){q.classList.add('show');document.getElementById('sr-items').innerHTML=due.map(v=>`<div class="sr-chip">${v.ru}</div>`).join('');}
+  else q.classList.remove('show');
+}
+
+// ── ZOR ──
+function buildHardDeck(){
+  hardDeck=activeWords().filter(v=>{const s=getSR(v.ru);return s.level===0&&s.nextTime>0&&Date.now()<s.nextTime&&!s.graduated;});
+  hardIdx=0;updateHardCard();
+}
+function curHard(){return hardDeck[hardIdx]||null;}
+function updateHardCard(){
+  const e=document.getElementById('hard-empty');
+  if(!hardDeck.length){document.getElementById('hfc-q').textContent='🎉';document.getElementById('hfc-a').textContent='Zor kelimen yok!';document.getElementById('hfc-num').textContent='0/0';e.style.display='block';return;}
+  e.style.display='none';
+  const v=curHard();
+  document.getElementById('hfc-q').textContent=v.ru;
+  document.getElementById('hfc-a').textContent=v.tr;
+  document.getElementById('hfc-num').textContent=(hardIdx+1)+' / '+hardDeck.length;
+  document.getElementById('hfc').classList.remove('flipped');
+}
+function flipHard(){document.getElementById('hfc').classList.toggle('flipped');}
+function nextHard(){if(!hardDeck.length)return;hardIdx=(hardIdx+1)%hardDeck.length;updateHardCard();}
+function prevHard(){if(!hardDeck.length)return;hardIdx=(hardIdx-1+hardDeck.length)%hardDeck.length;updateHardCard();}
+function speakHard(isQ){const v=curHard();if(!v)return;speak(isQ?v.ru:v.tr,isQ?'ru':'tr');}
+function hardMark(correct){
+  const v=curHard();if(!v)return;
+  setSR(v.ru,correct);
+  if(correct){streak++;updateStreak();showToast('🎉 Zor listesinden çıktı!');buildHardDeck();updateStats();}
+  else{setSR(v.ru,false);showToast('💪 Devam!');nextHard();}
+  checkBatchAlert();
+}
+
+// ── QUIZ ──
+const QUIZ_LEN = 10;
+let quizPool_arr=[], quizQIdx=0, quizCorrectN=0, quizWrongN=0, quizStreakN=0, quizAnswered=false;
+
+function setQuizCat(btn){
+  document.querySelectorAll('.qf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');quizCat=btn.dataset.cat;
+  restartQuiz();
+}
+function getQuizPool(){
+  const all=activeWords();
+  if(quizCat==='hard')return all.filter(v=>{const s=getSR(v.ru);return s.level===0&&s.nextTime>0&&!s.graduated;});
+  if(quizCat==='all')return all;
+  return all.filter(v=>v.cat===quizCat);
+}
+function restartQuiz(){
+  const pool=getQuizPool();
+  if(pool.length<4){showToast('Bu kategoride en az 4 kelime gerekli!');return;}
+  quizPool_arr=[...pool].sort(()=>Math.random()-.5).slice(0,Math.min(QUIZ_LEN,pool.length));
+  quizQIdx=0;quizCorrectN=0;quizWrongN=0;quizStreakN=0;quizAnswered=false;
+  document.getElementById('quiz-game').style.display='block';
+  document.getElementById('quiz-end').style.display='none';
+  document.getElementById('q-correct').textContent=0;
+  document.getElementById('q-wrong').textContent=0;
+  document.getElementById('q-streak-lbl').textContent='';
+  document.getElementById('q-feedback').textContent='';
+  document.getElementById('q-feedback').className='quiz-feedback';
+  showQuizQ();
+}
+function showQuizQ(){
+  if(quizQIdx>=quizPool_arr.length){showQuizEnd();return;}
+  quizAnswered=false;
+  quizV=quizPool_arr[quizQIdx++];
+  quizDir=Math.random()>0.5?'ru-tr':'tr-ru';
+  const question=quizDir==='ru-tr'?quizV.ru:quizV.tr;
+  quizAns=quizDir==='ru-tr'?quizV.tr:quizV.ru;
+  const pool=getQuizPool();
+  document.getElementById('q-word').textContent=question;
+  document.getElementById('q-dir').textContent=quizDir==='ru-tr'?'Rusça → Türkçe':'Türkçe → Rusça';
+  document.getElementById('q-hint').textContent='Doğru şıkkı seç';
+  document.getElementById('q-feedback').textContent='';
+  document.getElementById('q-feedback').className='quiz-feedback';
+  document.getElementById('q-next').style.display='none';
+  document.getElementById('q-score').textContent='';
+  const pct=Math.round((quizQIdx-1)/quizPool_arr.length*100);
+  document.getElementById('q-prog-fill').style.width=pct+'%';
+  let opts=[quizV];
+  const others=[...pool].filter(w=>w.ru!==quizV.ru).sort(()=>Math.random()-.5);
+  while(opts.length<4&&others.length)opts.push(others.pop());
+  opts=opts.sort(()=>Math.random()-.5);
+  const cont=document.getElementById('q-opts');cont.innerHTML='';
+  opts.forEach(o=>{
+    const ans=quizDir==='ru-tr'?o.tr:o.ru;
+    const b=document.createElement('button');b.className='qopt';b.textContent=ans;
+    b.onclick=()=>checkQuiz(b,ans);cont.appendChild(b);
+  });
+}
+function speakQuiz(){if(quizV)speak(quizDir==='ru-tr'?quizV.ru:quizV.tr,quizDir==='ru-tr'?'ru':'tr');}
+function checkQuiz(btn,ans){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('q-feedback');
+  if(ans===quizAns){
+    btn.classList.add('correct');
+    quizCorrectN++;quizStreakN++;
+    setSR(quizV.ru,true);streak++;updateStreak();
+    document.getElementById('q-correct').textContent=quizCorrectN;
+    fb.className='quiz-feedback ok';
+    if(quizStreakN>=3){fb.textContent='🔥 '+quizStreakN+" seri harika!";document.getElementById('q-streak-lbl').textContent=quizStreakN+' seri 🔥';}
+    else{fb.textContent='✅ Doğru!';if(quizStreakN<2)document.getElementById('q-streak-lbl').textContent='';}
+  } else {
+    btn.classList.add('wrong');
+    quizWrongN++;quizStreakN=0;
+    document.querySelectorAll('.qopt').forEach(b=>{if(b.textContent===quizAns)b.classList.add('reveal');});
+    setSR(quizV.ru,false);
+    document.getElementById('q-wrong').textContent=quizWrongN;
+    document.getElementById('q-streak-lbl').textContent='';
+    fb.className='quiz-feedback err';
+    fb.textContent='❌ Yanlış! Doğrusu: '+quizAns;
+  }
+  updateStats();checkBatchAlert();
+  document.getElementById('q-score').textContent=quizQIdx+' / '+quizPool_arr.length+' soru';
+  if(quizQIdx>=quizPool_arr.length){setTimeout(showQuizEnd,1400);}
+  else{document.getElementById('q-next').style.display='block';}
+}
+function nextQuiz(){showQuizQ();}
+function showQuizEnd(){
+  document.getElementById('quiz-game').style.display='none';
+  document.getElementById('quiz-end').style.display='block';
+  document.getElementById('q-prog-fill').style.width='100%';
+  const pct=Math.round(quizCorrectN/quizPool_arr.length*100);
+  document.getElementById('q-end-score').textContent=quizCorrectN+'/'+quizPool_arr.length;
+  const msg=pct>=90?'Mükemmelsin! 🎉':pct>=70?'Çok iyi! 💪':pct>=50?'Fena değil, devam et! 📚':'Daha fazla pratik lazım! 🔄';
+  document.getElementById('q-end-sub').textContent=msg+' ('+pct+'%)';
+}
+function startQuiz(){restartQuiz();}
+
+// ── LIST ──
+function setCatFilter(btn){document.querySelectorAll('.cf-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');listCat=btn.dataset.cat;buildList();}
+function buildList(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const cont=document.getElementById('verb-list');cont.innerHTML='';
+  const all=[...ALL_WORDS_POOL.filter(v=>v.batch<=activeBatch),...customWords];
+  all.forEach((v,i)=>{
+    const s=getSR(v.ru);
+    if(listCat==='Mezun'&&!s.graduated)return;
+    if(listCat!=='all'&&listCat!=='Mezun'&&v.cat!==listCat)return;
+    if(q&&!v.ru.toLowerCase().includes(q)&&!v.tr.toLowerCase().includes(q))return;
+    const cc=catStyle(v.cat);
+    const isHard=s.level===0&&s.nextTime>0&&Date.now()<s.nextTime&&!s.graduated;
+    const isKnown=s.correctCount>0&&!s.graduated;
+    const d=document.createElement('div');
+    d.className='vi'+(isKnown?' known':'')+(isHard?' hard':'')+(s.graduated?' grad':'');
+    const gradBadge=s.graduated?`<span class="grad-badge">🎓 Mezun (${s.correctCount}x)</span>`:'';
+    d.innerHTML=`<span class="vi-num">${i+1}</span><span class="vi-dot" style="background:${cc.c}"></span><span class="vi-ru">${v.ru}</span><span class="vi-tr">${v.tr}</span>${gradBadge}<button class="vi-spk" onclick="speak('${v.ru.replace(/'/g,"\\'")}','ru')">🔊</button>`;
+    cont.appendChild(d);
+  });
+}
+
+// ── ADD ──
+function addWord(){
+  const ru=document.getElementById('new-ru').value.trim();
+  const tr=document.getElementById('new-tr').value.trim();
+  const cat=document.getElementById('new-cat').value;
+  if(!ru||!tr){showToast('⚠️ İki alanı da doldur!');return;}
+  const all=[...ALL_WORDS_POOL,...customWords];
+  if(all.find(v=>v.ru===ru)){showToast('⚠️ Bu kelime zaten var!');return;}
+  customWords.push({ru,tr,cat,batch:activeBatch});save();
+  document.getElementById('new-ru').value='';document.getElementById('new-tr').value='';document.getElementById('new-note').value='';
+  renderCustomList();updateStats();buildDeck();showToast(`✅ "${ru}" eklendi!`);
+}
+function deleteCustom(ru){
+  customWords=customWords.filter(v=>v.ru!==ru);
+  delete srMap[ru];save();renderCustomList();updateStats();buildDeck();showToast('🗑 Silindi.');
+}
+function renderCustomList(){
+  const cont=document.getElementById('custom-list');
+  document.getElementById('custom-count').textContent=customWords.length;
+  if(!customWords.length){cont.innerHTML='<div class="empty-msg">Henüz kelime eklemedin.</div>';return;}
+  cont.innerHTML=customWords.map(v=>`<div class="custom-item"><span class="ci-ru">${v.ru}</span><span class="ci-tr">${v.tr}</span><span style="font-size:10px;color:var(--muted)">${v.cat}</span><button class="ci-del" onclick="deleteCustom('${v.ru.replace(/'/g,"\\'")}')">🗑</button></div>`).join('');
+}
+
+// ── TABS ──
+function switchTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  ['flash','quiz','hard','list','add'].forEach(m=>document.getElementById('mode-'+m).style.display=m===name?'block':'none');
+  if(name==='quiz'){restartQuiz();}
+  if(name==='hard')buildHardDeck();
+  if(name==='list')buildList();
+  if(name==='add')renderCustomList();
+}
+
+// ── THEME ──
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  document.getElementById('theme-btn').textContent=isDark?'☀️ Açık':'🌙 Karanlık';
+}
+function toggleTheme(){isDark=!isDark;localStorage.setItem('ru_theme',isDark?'dark':'light');applyTheme();}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── INIT ──
+applyTheme();updateStreak();
+loadFromCloud().then(()=>{
+  buildDeck();updateStats();checkBatchAlert();
+}).catch(()=>{
+  buildDeck();updateStats();checkBatchAlert();
+});
+
+// SR check every minute
+setInterval(()=>{updateSRQueue();},60000);
+</script>
+</body>
+</html>
